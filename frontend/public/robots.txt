@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin-login-mkdev
+Disallow: /login
+Disallow: /registration
+Disallow: /seller-register
+Disallow: /MyProfile
+Disallow: /profile
+Disallow: /AllSellers
+Disallow: /AllBuyers
+Disallow: /CreateSeller
+Disallow: /UpdateSeller/
+Disallow: /CreateBuyer
+Disallow: /UpdateBuyer/
+Disallow: /SellerOrders
+Disallow: /checkout/
+Disallow: /order-success
+Disallow: /products

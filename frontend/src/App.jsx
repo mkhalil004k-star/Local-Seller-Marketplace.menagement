@@ -25,6 +25,7 @@ import PublicSellers from './pages/PublicSellers.jsx'
 import SellerShop from './pages/SellerShop.jsx'
 import HowItWorks from './pages/HowItWorks.jsx'
 import Chatbot from './component/Chatbot.jsx';
+import SEO from './component/SEO.jsx';
 
 
 // har role ka apna home page
@@ -33,6 +34,56 @@ function homeFor(role) {
   if (role === "seller") return "/MyProfile"
   if (role === "buyer") return "/MyProfile"
   return "/login"
+}
+
+function RouteSEO({ pathname }) {
+  const route = pathname.toLowerCase()
+
+  if (route === '/' || route === '/home') {
+    return (
+      <SEO
+        title="Shop Local Products"
+        description="Discover local products and verified sellers near you. Browse shops by city and category and order with cash on delivery."
+        path="/"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'LocalMart',
+          url: `${window.location.origin}/`,
+          description: 'A local seller marketplace for buyers and neighborhood shops.',
+        }}
+      />
+    )
+  }
+  if (route === '/shop') {
+    return <SEO title="Browse Local Products" description="Search local products by category, city, and price. Find trusted neighborhood sellers on LocalMart." path="/shop" />
+  }
+  if (route === '/sellers') {
+    return <SEO title="Local Sellers" description="Browse verified local shops and sellers near you on LocalMart." path="/sellers" />
+  }
+  if (route === '/how-it-works') {
+    return <SEO title="How LocalMart Works" description="Learn how buyers can shop from nearby sellers and how local shops can start selling online." path="/how-it-works" />
+  }
+  if (route === '/login') {
+    return <SEO title="Login" description="Sign in to your LocalMart account." path="/login" noindex />
+  }
+  if (route === '/registration') {
+    return <SEO title="Create an Account" description="Create a buyer or seller account on LocalMart." path="/registration" noindex />
+  }
+  if (route === '/seller-register') {
+    return <SEO title="Become a Local Seller" description="Register your local shop and start receiving orders from buyers in your city." path="/seller-register" noindex />
+  }
+
+  if (
+    route.startsWith('/checkout/') ||
+    route.startsWith('/updateseller/') ||
+    route.startsWith('/updatebuyer/') ||
+    ['/myprofile', '/profile', '/allsellers', '/allbuyers', '/createseller', '/createbuyer', '/sellerorders', '/order-success', '/products', '/admin-login-mkdev'].includes(route)
+  ) {
+    return <SEO title="LocalMart Account" noindex />
+  }
+
+  return <SEO title="Local Seller Marketplace" noindex />
 }
 
 function ProtectedRoute({ roles, children }) {
@@ -67,7 +118,8 @@ function Layout() {
 
   return (
     <div className='flex min-h-screen'>
-<Chatbot />
+      <RouteSEO pathname={pathname} />
+      <Chatbot />
       {!hideSidebar && <SwitchSidebar />}
 
       <div className='flex-1 min-w-0'>

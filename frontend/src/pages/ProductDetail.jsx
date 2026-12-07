@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import BuyerRegisterModal from '../component/BuyerRegisterModal'
 import Footer from '../component/Footer'
+import SEO from '../component/SEO.jsx'
 
 function ProductDetail() {
 
@@ -131,6 +132,33 @@ function ProductDetail() {
 
     return (
         <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
+            {product && (
+                <SEO
+                    title={`${product.title}${seller?.city ? ` in ${seller.city}` : ''}`}
+                    description={(description || `${product.title} is available from a local seller on LocalMart.`).slice(0, 160)}
+                    path={`/product/${product._id}`}
+                    image={product.imageUrl || '/social-share.svg'}
+                    type="product"
+                    structuredData={{
+                        '@context': 'https://schema.org',
+                        '@type': 'Product',
+                        name: product.title,
+                        description,
+                        image: product.imageUrl ? [product.imageUrl] : undefined,
+                        sku: product._id,
+                        offers: {
+                            '@type': 'Offer',
+                            priceCurrency: 'PKR',
+                            price: product.price,
+                            availability: outOfStock
+                                ? 'https://schema.org/OutOfStock'
+                                : 'https://schema.org/InStock',
+                            url: `${window.location.origin}/product/${product._id}`,
+                        },
+                        brand: seller?.shopName ? { '@type': 'Brand', name: seller.shopName } : undefined,
+                    }}
+                />
+            )}
 
             {/* ================= Navbar ================= */}
             <header className='sticky top-3 z-50 mx-3 sm:mx-6'>

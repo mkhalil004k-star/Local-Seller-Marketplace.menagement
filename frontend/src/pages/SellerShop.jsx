@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Store, ArrowLeft, MapPin, Package } from 'lucide-react'
+import SEO from '../component/SEO.jsx'
 
 function SellerShop() {
   const { id } = useParams()
@@ -37,6 +38,26 @@ function SellerShop() {
 
   return (
     <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
+      {seller && (
+        <SEO
+          title={seller.shopName}
+          description={`${seller.shopName}${seller.city ? ` in ${seller.city}` : ''} offers ${products.length} local products on LocalMart.`}
+          path={`/sellers/${seller._id}`}
+          image={seller.imageUrl || '/social-share.svg'}
+          structuredData={{
+            '@context': 'https://schema.org',
+            '@type': 'LocalBusiness',
+            name: seller.shopName,
+            image: seller.imageUrl || undefined,
+            address: seller.city ? {
+              '@type': 'PostalAddress',
+              addressLocality: seller.city,
+              addressCountry: 'PK',
+            } : undefined,
+            telephone: seller.phoneNo || seller.phone || undefined,
+          }}
+        />
+      )}
 
       {/* Top bar */}
       <header className='sticky top-3 z-50 mx-3 sm:mx-6'>
