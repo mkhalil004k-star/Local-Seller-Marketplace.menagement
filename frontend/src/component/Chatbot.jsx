@@ -19,6 +19,58 @@ const WELCOME = {
   time: now(),
 };
 
+const detectLanguageHint = (text) => {
+  const value = String(text || "").trim();
+  if (!value) return "English";
+  if (/[\u0600-\u06FF]/.test(value)) {
+    if (/[\u0671-\u06D5]/.test(value)) return "Urdu or another Arabic-script language";
+    return "Arabic-script language";
+  }
+  if (/[\u0900-\u097F]/.test(value)) return "Hindi";
+  if (/[\u0980-\u09FF]/.test(value)) return "Bengali";
+  if (/[\u0A00-\u0A7F]/.test(value)) return "Punjabi";
+  if (/[\u0A80-\u0AFF]/.test(value)) return "Gujarati";
+  if (/[\u0B80-\u0BFF]/.test(value)) return "Tamil";
+  if (/[\u0C00-\u0C7F]/.test(value)) return "Telugu";
+  if (/[\u0C80-\u0CFF]/.test(value)) return "Kannada";
+  if (/[\u0D00-\u0D7F]/.test(value)) return "Malayalam";
+  if (/[\u4E00-\u9FFF]/.test(value)) return "Chinese";
+  if (/[\u3040-\u30FF]/.test(value)) return "Japanese";
+  if (/[\uAC00-\uD7AF]/.test(value)) return "Korean";
+
+  const lower = value.toLowerCase();
+  if (/\b(the|and|please|how|what|where|when|why|which|can|do|does|is|are|your|website|seller|buyer)\b/.test(lower)) {
+    return "English";
+  }
+  if (/\b(ap|aap|mein|main|kaise|kahan|kya|hain|ho|ka|ki|ke|sawal|shukriya|mujhe|chahiye)\b/.test(lower)) {
+    return "Roman Urdu";
+  }
+  return "the user's language";
+};
+
+const getErrorMessage = (text) => {
+  const hint = detectLanguageHint(text);
+  if (hint === "English") {
+    return "Sorry, I could not answer right now. Please try again in a moment.";
+  }
+  if (hint === "Roman Urdu") {
+    return "Maazrat, abhi jawab nahi de saka. Thodi der baad dobara try karein.";
+  }
+  if (hint === "Hindi") {
+    return "क्षमा करें, अभी जवाब नहीं दे सका। कृपया थोड़ी देर बाद फिर कोशिश करें।";
+  }
+  if (/Arabic|Urdu/.test(hint)) {
+    return "معذرت، میں ابھی جواب نہیں دے سکتا۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔";
+  }
+  if (hint === "Bengali") {
+    return "দুঃখিত, আমি এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করুন।";
+  }
+  if (hint === "Punjabi") {
+    return "ਮਾਫ਼ ਕਰਨਾ, ਹੁਣੇ ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।";
+  }
+  return "Sorry, I could not answer right now. Please try again in a moment.";
+};
+
 const BotIcon = ({ className = "h-5 w-5" }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <rect x="4" y="8" width="16" height="11" rx="3" />
@@ -88,10 +140,11 @@ export default function Chatbot() {
       // Gemini ko pehla message "user" ka chahiye
       while (history.length && history[0].role !== "user") history.shift();
 
+      const languageHint = detectLanguageHint(text);
       const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, languageHint }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error");
@@ -103,7 +156,7 @@ export default function Chatbot() {
         {
           role: "assistant",
           error: true,
-          content: "Maazrat, abhi jawab nahi de saka. Thodi der baad dobara try karein.",
+          content: getErrorMessage(text),
           time: now(),
         },
       ]);

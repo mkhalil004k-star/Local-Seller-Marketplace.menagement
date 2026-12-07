@@ -5,11 +5,15 @@ const router = express.Router();
 
 router.post("/", async (req, res) => {
   try {
-    const { messages } = req.body;
+    const { messages, languageHint } = req.body;
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "Messages required" });
     }
-    const reply = await getAIReply(messages);
+    const safeLanguageHint =
+      typeof languageHint === "string" && languageHint.length <= 100
+        ? languageHint
+        : "";
+    const reply = await getAIReply(messages, safeLanguageHint);
     res.json({ reply });
   } catch (err) {
     console.error(err);

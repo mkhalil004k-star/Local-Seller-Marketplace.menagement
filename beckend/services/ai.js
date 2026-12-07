@@ -54,7 +54,13 @@ Jo baat upar likhi nahi (kisi product ki qeemat, delivery ke din, delivery charg
 === QAIDA 5: JAWAB KA ANDAZ ===
 - Aam sawal ka jawab chota aur saaf do.
 - Website ke taruf ka jawab poori detail se do.
-- Roman Urdu mein jawab do. Agar user English mein likhe to English mein.
+- Har sawal ka jawab usi language aur script mein do jis language mein user ne sawal poocha ho.
+- Roman Urdu likhne wale user ko Roman Urdu mein jawab do. English mein poochne wale ko English mein jawab do.
+- User Sindhi, Pashto, Punjabi, Hindi, Urdu, Arabic, French, Spanish, Bengali, Turkish, Chinese, Japanese, ya koi bhi doosri language mein poochay to usi language mein jawab do.
+- Agar user explicitly kisi aur language mein jawab mangay, lekin sawal website ke baare mein ho, to us maangay hue language mein jawab do.
+- Mixed-language sawalon mein unki dominant language use karo.
+- Script aur writing style mukammal taur par user se match karo: Latin script users ko Latin script, Arabic script users ko Arabic script, aur Devanagari users ko Devanagari mein jawab do.
+- "Assalam o Alaikum" ya kisi greeting ko users ki language ke mutabiq natural bana sakte ho, magar default greeting language sirf default UI language na samjho.
 `;
 
 // pehla model busy ho to agla try hoga
@@ -62,7 +68,7 @@ const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function getAIReply(messages) {
+export async function getAIReply(messages, languageHint = "") {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
   // sirf aakhri 10 messages, har message 500 harf tak
@@ -75,6 +81,11 @@ export async function getAIReply(messages) {
     }));
 
   let lastError;
+  const detectedLanguage =
+    typeof languageHint === "string" && languageHint.trim()
+      ? `\n\nUSER_LANGUAGE_HINT: ${languageHint.trim()}`
+      : "";
+  const systemInstruction = `${SYSTEM_PROMPT}${detectedLanguage}`;
   for (const model of MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -82,7 +93,7 @@ export async function getAIReply(messages) {
           model,
           contents,
           config: {
-            systemInstruction: SYSTEM_PROMPT,
+            systemInstruction,
             temperature: 0.3,
             maxOutputTokens: 800,
           },
