@@ -132,33 +132,34 @@ function ProductDetail() {
 
     return (
         <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
-            {product && (
-                <SEO
-                    title={`${product.title}${seller?.city ? ` in ${seller.city}` : ''}`}
-                    description={(description || `${product.title} is available from a local seller on LocalMart.`).slice(0, 160)}
-                    path={`/product/${product._id}`}
-                    image={product.imageUrl || '/social-share.svg'}
-                    type="product"
-                    structuredData={{
-                        '@context': 'https://schema.org',
-                        '@type': 'Product',
-                        name: product.title,
-                        description,
-                        image: product.imageUrl ? [product.imageUrl] : undefined,
-                        sku: product._id,
-                        offers: {
-                            '@type': 'Offer',
-                            priceCurrency: 'PKR',
-                            price: product.price,
-                            availability: outOfStock
-                                ? 'https://schema.org/OutOfStock'
-                                : 'https://schema.org/InStock',
-                            url: `${window.location.origin}/product/${product._id}`,
-                        },
-                        brand: seller?.shopName ? { '@type': 'Brand', name: seller.shopName } : undefined,
-                    }}
-                />
-            )}
+            <SEO
+                title={product ? `${product.title}${seller?.city ? ` in ${seller.city}` : ''}` : 'Product details'}
+                description={product
+                    ? description.slice(0, 160)
+                    : 'Browse products from verified local sellers on LocalMart.'}
+                path={product ? `/product/${product._id}` : `/product/${id}`}
+                image={product?.imageUrl || '/social-share.svg'}
+                noindex={!product}
+                type={product ? 'product' : 'website'}
+                structuredData={product ? {
+                    '@context': 'https://schema.org',
+                    '@type': 'Product',
+                    name: product.title,
+                    description,
+                    image: product.imageUrl ? [product.imageUrl] : undefined,
+                    sku: product._id,
+                    offers: {
+                        '@type': 'Offer',
+                        priceCurrency: 'PKR',
+                        price: product.price,
+                        availability: outOfStock
+                            ? 'https://schema.org/OutOfStock'
+                            : 'https://schema.org/InStock',
+                        url: `${window.location.origin}/product/${product._id}`,
+                    },
+                    brand: seller?.shopName ? { '@type': 'Brand', name: seller.shopName } : undefined,
+                } : undefined}
+            />
 
             {/* ================= Navbar ================= */}
             <header className='sticky top-3 z-50 mx-3 sm:mx-6'>

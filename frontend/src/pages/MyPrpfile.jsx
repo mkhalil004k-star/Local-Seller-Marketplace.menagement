@@ -129,11 +129,11 @@ function MyProfile() {
           </div>
 
           <div className='px-6 pb-6'>
-            <div className='-mt-10 flex items-end gap-4'>
+            <div className='mt-4 flex items-center gap-4'>
               <div className='flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-amber-100 text-3xl font-extrabold text-amber-700 ring-4 ring-white'>
                 {user.name?.charAt(0).toUpperCase()}
               </div>
-              <div className='min-w-0 pb-1'>
+              <div className='min-w-0'>
                 <h2 className='truncate text-xl font-bold text-neutral-900'>{user.name}</h2>
                 <span className='mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold capitalize text-amber-700'>
                   <ShieldCheck size={12} />

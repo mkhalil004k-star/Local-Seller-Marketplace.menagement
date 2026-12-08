@@ -74,13 +74,34 @@ function RouteSEO({ pathname }) {
     return <SEO title="Become a Local Seller" description="Register your local shop and start receiving orders from buyers in your city." path="/seller-register" noindex />
   }
 
-  if (
-    route.startsWith('/checkout/') ||
-    route.startsWith('/updateseller/') ||
-    route.startsWith('/updatebuyer/') ||
-    ['/myprofile', '/profile', '/allsellers', '/allbuyers', '/createseller', '/createbuyer', '/sellerorders', '/order-success', '/products', '/admin-login-mkdev'].includes(route)
-  ) {
-    return <SEO title="LocalMart Account" noindex />
+  if (route.startsWith('/product/') || route.startsWith('/sellers/')) {
+    return null
+  }
+
+  const privatePages = {
+    '/admin-login-mkdev': ['Administrator Login', 'Sign in to the LocalMart administration dashboard.'],
+    '/myprofile': ['My Account', 'Manage your LocalMart buyer or seller account.'],
+    '/profile': ['Admin Dashboard', 'Manage LocalMart marketplace settings and users.'],
+    '/allsellers': ['Manage Sellers', 'Review and manage LocalMart seller accounts.'],
+    '/allbuyers': ['Manage Buyers', 'Review and manage LocalMart buyer accounts.'],
+    '/createseller': ['Create Seller Profile', 'Add or manage a seller profile in LocalMart.'],
+    '/createbuyer': ['Create Buyer Profile', 'Add or manage a buyer profile in LocalMart.'],
+    '/sellerorders': ['Seller Orders', 'Review and manage orders placed with your shop.'],
+    '/order-success': ['Order Confirmation', 'View the status of your LocalMart order.'],
+    '/products': ['My Products', 'Manage products in your LocalMart account.'],
+  }
+  const privatePage = privatePages[route]
+  if (privatePage) {
+    return <SEO title={privatePage[0]} description={privatePage[1]} noindex />
+  }
+  if (route.startsWith('/checkout/')) {
+    return <SEO title="Checkout" description="Complete your LocalMart order." noindex />
+  }
+  if (route.startsWith('/updateseller/')) {
+    return <SEO title="Update Seller Profile" description="Update a seller profile in LocalMart." noindex />
+  }
+  if (route.startsWith('/updatebuyer/')) {
+    return <SEO title="Update Buyer Profile" description="Update a buyer profile in LocalMart." noindex />
   }
 
   return <SEO title="Local Seller Marketplace" noindex />

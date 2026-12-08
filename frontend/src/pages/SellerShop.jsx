@@ -38,26 +38,27 @@ function SellerShop() {
 
   return (
     <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
-      {seller && (
-        <SEO
-          title={seller.shopName}
-          description={`${seller.shopName}${seller.city ? ` in ${seller.city}` : ''} offers ${products.length} local products on LocalMart.`}
-          path={`/sellers/${seller._id}`}
-          image={seller.imageUrl || '/social-share.svg'}
-          structuredData={{
-            '@context': 'https://schema.org',
-            '@type': 'LocalBusiness',
-            name: seller.shopName,
-            image: seller.imageUrl || undefined,
-            address: seller.city ? {
-              '@type': 'PostalAddress',
-              addressLocality: seller.city,
-              addressCountry: 'PK',
-            } : undefined,
-            telephone: seller.phoneNo || seller.phone || undefined,
-          }}
-        />
-      )}
+      <SEO
+        title={seller?.shopName || 'Local Seller Shop'}
+        description={seller
+          ? `${seller.shopName}${seller.city ? ` in ${seller.city}` : ''} offers ${products.length} local products on LocalMart.`
+          : 'Explore verified local sellers and their products on LocalMart.'}
+        path={seller ? `/sellers/${seller._id}` : `/sellers/${id}`}
+        image={seller?.imageUrl || '/social-share.svg'}
+        noindex={!seller}
+        structuredData={seller ? {
+          '@context': 'https://schema.org',
+          '@type': 'LocalBusiness',
+          name: seller.shopName,
+          image: seller.imageUrl || undefined,
+          address: seller.city ? {
+            '@type': 'PostalAddress',
+            addressLocality: seller.city,
+            addressCountry: 'PK',
+          } : undefined,
+          telephone: seller.phoneNo || seller.phone || undefined,
+        } : undefined}
+      />
 
       {/* Top bar */}
       <header className='sticky top-3 z-50 mx-3 sm:mx-6'>
