@@ -1,31 +1,34 @@
+import { lazy, Suspense } from 'react'
 import './App.css'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { BrowserRouter } from 'react-router-dom'
-import Registration from './pages/Registration';
-import Login from './pages/Login';
-import AdminLogin from './pages/AdminLogin.jsx'
-import CreateSeller from './pages/CreateSeller';
-import AllSellers from './pages/AllSellers';
-import UpdateSeller from './pages/UpdateSeller';
 import SwitchSidebar from './component/SwitchSidbar'
-import CreateBuyer from './pages/CreateBuyer'
-import AllBuyers from './pages/AllBuyers'
-import UpdateBuyer from './pages/UpdateBuyer'
-import Profile from './pages/Profile'
-import Products from './pages/Products'
-import SellerOrders from "./pages/SellerOrders.jsx"
-import Home from './pages/Home.jsx';
-import SellerRegister from './pages/SellerRegister.jsx'
-import ProductDetail from './pages/ProductDetail.jsx'
-import MyProfile from './pages/MyPrpfile.jsx';
-import Checkout from './pages/Checkout.jsx'
-import OrderSuccess from './pages/OrderSuccess.jsx'
-import PublicProducts from './pages/PublicProducts.jsx'
-import PublicSellers from './pages/PublicSellers.jsx'
-import SellerShop from './pages/SellerShop.jsx'
-import HowItWorks from './pages/HowItWorks.jsx'
 import Chatbot from './component/Chatbot.jsx';
 import SEO from './component/SEO.jsx';
+import PublicNavbar from './component/PublicNavbar.jsx'
+
+const Registration = lazy(() => import('./pages/Registration'))
+const Login = lazy(() => import('./pages/Login'))
+const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'))
+const CreateSeller = lazy(() => import('./pages/CreateSeller'))
+const AllSellers = lazy(() => import('./pages/AllSellers'))
+const UpdateSeller = lazy(() => import('./pages/UpdateSeller'))
+const CreateBuyer = lazy(() => import('./pages/CreateBuyer'))
+const AllBuyers = lazy(() => import('./pages/AllBuyers'))
+const UpdateBuyer = lazy(() => import('./pages/UpdateBuyer'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Products = lazy(() => import('./pages/Products'))
+const SellerOrders = lazy(() => import('./pages/SellerOrders.jsx'))
+const Home = lazy(() => import('./pages/Home.jsx'))
+const SellerRegister = lazy(() => import('./pages/SellerRegister.jsx'))
+const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'))
+const MyProfile = lazy(() => import('./pages/MyPrpfile.jsx'))
+const Checkout = lazy(() => import('./pages/Checkout.jsx'))
+const OrderSuccess = lazy(() => import('./pages/OrderSuccess.jsx'))
+const PublicProducts = lazy(() => import('./pages/PublicProducts.jsx'))
+const PublicSellers = lazy(() => import('./pages/PublicSellers.jsx'))
+const SellerShop = lazy(() => import('./pages/SellerShop.jsx'))
+const HowItWorks = lazy(() => import('./pages/HowItWorks.jsx'))
 
 
 // har role ka apna home page
@@ -131,11 +134,16 @@ const NO_SIDEBAR = [
 
 function Layout() {
   const { pathname } = useLocation()
+  const route = pathname.toLowerCase()
   const hideSidebar =
-    NO_SIDEBAR.includes(pathname.toLowerCase()) ||
-    pathname.toLowerCase().startsWith('/product/') ||
-    pathname.toLowerCase().startsWith('/sellers/') ||
-    pathname.toLowerCase().startsWith('/checkout/')
+    NO_SIDEBAR.includes(route) ||
+    route.startsWith('/product/') ||
+    route.startsWith('/sellers/') ||
+    route.startsWith('/checkout/')
+  const showPublicNavbar =
+    ['/', '/home', '/shop', '/sellers', '/how-it-works'].includes(route) ||
+    route.startsWith('/product/') ||
+    /^\/sellers\/[^/]+$/.test(route)
 
   return (
     <div className='flex min-h-screen'>
@@ -144,7 +152,13 @@ function Layout() {
       {!hideSidebar && <SwitchSidebar />}
 
       <div className='flex-1 min-w-0'>
-        <Routes>
+        {showPublicNavbar && <PublicNavbar key={pathname} />}
+        <Suspense fallback={
+          <div className="flex min-h-[50vh] flex-1 items-center justify-center text-sm text-slate-500" role="status">
+            Loading page...
+          </div>
+        }>
+          <Routes>
 
           {/* public pages */}
           <Route path='/' element={<Home />} />
@@ -236,7 +250,8 @@ function Layout() {
           {/* galat URL */}
           <Route path='*' element={<Navigate to="/" />} />
 
-        </Routes>
+          </Routes>
+        </Suspense>
       </div>
 
     </div>

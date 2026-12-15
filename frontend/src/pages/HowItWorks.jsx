@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Store, ArrowLeft, Search, ShoppingBag, Truck, Banknote, ShieldCheck, Zap,
+  Search, ShoppingBag, Truck, Banknote, ShieldCheck, Zap,
   UserPlus, BadgeCheck, PackagePlus, Bell,
 } from 'lucide-react'
 import Footer from '../component/Footer'
@@ -79,40 +79,8 @@ function HowItWorks() {
     window.scrollTo(0, 0)
   }, [])
 
-  const navLinkClass =
-    'text-sm font-semibold text-slate-700 hover:text-blue-700 transition-colors cursor-pointer'
-
   return (
     <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
-
-      {/* Top bar */}
-      <header className='anim-fade-down sticky top-3 z-50 mx-3 sm:mx-6'>
-        <nav className='mx-auto flex max-w-7xl items-center justify-between rounded-2xl bg-white/90 px-5 py-3 shadow-lg shadow-slate-900/10 backdrop-blur'>
-          <button onClick={() => navigate('/')} className='flex cursor-pointer items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600'>
-            <span className='flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white'>
-              <Store size={20} />
-            </span>
-            <span className='text-lg font-bold text-blue-950'>
-              Local<span className='text-blue-600'>Mart</span>
-            </span>
-          </button>
-
-          <div className='hidden items-center gap-8 md:flex'>
-            <button onClick={() => navigate('/')} className={navLinkClass}>Home</button>
-            <button onClick={() => navigate('/shop')} className={navLinkClass}>Products</button>
-            <button onClick={() => navigate('/sellers')} className={navLinkClass}>Sellers</button>
-            <button onClick={() => navigate('/how-it-works')} className={navLinkClass + ' !text-blue-700'}>How it works</button>
-          </div>
-
-          <button
-            onClick={() => navigate('/')}
-            className='flex cursor-pointer items-center gap-2 rounded-lg text-sm font-semibold text-blue-950 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600'
-          >
-            <ArrowLeft size={16} />
-            Back to Home
-          </button>
-        </nav>
-      </header>
 
       {/* Hero */}
       <section className='mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-16 md:px-10 lg:grid-cols-[1.15fr_1fr]'>

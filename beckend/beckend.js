@@ -15,11 +15,10 @@ dotenv.config()
 
 const app = express()
 
-dbConnection()
-
 // in sab jagah se frontend ko allow karna hai
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://127.0.0.1:5173",
   process.env.FRONTEND_URL
 ].filter(Boolean)
 
@@ -38,8 +37,16 @@ app.use(express.json())
 
 // har request se pehle DB connect (ya cached connection use)
 app.use(async function (req, res, next) {
-  await dbConnection()
-  next()
+  try {
+    await dbConnection()
+    next()
+  } catch (error) {
+    console.error("MongoDB connection failed:", error)
+    return res.status(503).json({
+      success: false,
+      message: "Database unavailable. Check the MongoDB connection settings and network access."
+    })
+  }
 })
 
 app.use("/auth", authRoutes)

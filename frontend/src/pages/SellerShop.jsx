@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Store, ArrowLeft, MapPin, Package } from 'lucide-react'
+import { MapPin, Package } from 'lucide-react'
 import SEO from '../component/SEO.jsx'
+import ProductImage from '../component/ProductImage'
+import { getPublicProducts, getPublicSellers } from '../utils/publicData'
 
 function SellerShop() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const base = import.meta.env.VITE_beckend_base_URL
-
   const [seller, setSeller] = useState(null)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -16,12 +15,8 @@ function SellerShop() {
   useEffect(() => {
     async function getData() {
       try {
-        const sellerRes = await axios.get(base + '/sellers/public')
-        const list = Array.isArray(sellerRes.data?.data) ? sellerRes.data.data : []
+        const [list, all] = await Promise.all([getPublicSellers(), getPublicProducts()])
         setSeller(list.find((s) => s._id === id) || null)
-
-        const productRes = await axios.get(base + '/product/public')
-        const all = Array.isArray(productRes.data?.products) ? productRes.data.products : []
         setProducts(
           all.filter((p) => {
             const sellerId = typeof p.seller === 'object' ? p.seller?._id : p.seller
@@ -59,27 +54,6 @@ function SellerShop() {
           telephone: seller.phoneNo || seller.phone || undefined,
         } : undefined}
       />
-
-      {/* Top bar */}
-      <header className='sticky top-3 z-50 mx-3 sm:mx-6'>
-        <nav className='mx-auto flex max-w-7xl items-center justify-between rounded-2xl bg-white px-5 py-3 shadow-lg shadow-slate-900/10'>
-          <button onClick={() => navigate('/')} className='flex cursor-pointer items-center gap-3'>
-            <span className='flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white'>
-              <Store size={20} />
-            </span>
-            <span className='text-lg font-bold text-blue-950'>
-              Local<span className='text-blue-600'>Mart</span>
-            </span>
-          </button>
-          <button
-            onClick={() => navigate('/sellers')}
-            className='flex cursor-pointer items-center gap-2 text-sm font-semibold text-blue-950 hover:text-blue-700'
-          >
-            <ArrowLeft size={16} />
-            All Sellers
-          </button>
-        </nav>
-      </header>
 
       <div className='mx-auto max-w-7xl px-6 pb-16 pt-10 md:px-10'>
 
@@ -134,10 +108,10 @@ function SellerShop() {
 
             <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
               {products.map((p) => (
-                <div key={p._id} className='overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm'>
+                <div key={p._id} className='group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm'>
                   <div className='h-48 bg-slate-200'>
                     {p.imageUrl ? (
-                      <img src={p.imageUrl} alt={p.title} className='h-full w-full object-cover' />
+                      <ProductImage src={p.imageUrl} alt={p.title} className='h-full w-full' />
                     ) : (
                       <div className='flex h-full items-center justify-center text-slate-400'>No image</div>
                     )}

@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react'
-import axios from 'axios'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { getPublicProducts, getPublicSellers } from '../utils/publicData'
 import {
-  Store, Menu, X, ArrowRight, MapPin, Package, Users, ChevronLeft, ChevronRight,
-  Search, ShoppingBag, Truck, LogIn, BadgeCheck, Banknote, ShieldCheck, Zap, ArrowLeftRight,
+  ArrowRight, MapPin, Package, Users, ChevronLeft, ChevronRight,
+  Search, ShoppingBag, Truck, BadgeCheck, Banknote, ShieldCheck, Zap,
 } from 'lucide-react'
 import Footer from '../component/Footer'
+import ProductImage from '../component/ProductImage'
 
 // Scroll karne par element halka sa upar aa kar nazar aata hai
 function Reveal({ children, delay = 0, className = '' }) {
@@ -72,11 +73,8 @@ function CountUp({ value }) {
 function Home() {
 
   const navigate = useNavigate()
-  const base = import.meta.env.VITE_beckend_base_URL
-
   const [products, setProducts] = useState([])
   const [sellers, setSellers] = useState([])
-  const [menuOpen, setMenuOpen] = useState(false)
   const [loadError, setLoadError] = useState(false)
 
   // Search bar values
@@ -86,38 +84,17 @@ function Home() {
   const productRail = useRef(null)
   const sellerRail = useRef(null)
 
-  async function getData() {
-    try {
-      const productRes = await axios.get(base + '/product/public')
-      setProducts(Array.isArray(productRes.data?.products) ? productRes.data.products : [])
-    } catch (error) {
-      console.error('Failed to load products', error)
-      setLoadError(true)
-    }
-
-    try {
-      const sellerRes = await axios.get(base + '/sellers/public')
-      setSellers(Array.isArray(sellerRes.data?.data) ? sellerRes.data.data : [])
-    } catch (error) {
-      console.error('Failed to load sellers', error)
-    }
-  }
-
   useEffect(() => {
-    getData()
+    getPublicProducts()
+      .then(setProducts)
+      .catch((error) => {
+        console.error('Failed to load products', error)
+        setLoadError(true)
+      })
+    getPublicSellers()
+      .then(setSellers)
+      .catch((error) => console.error('Failed to load sellers', error))
   }, [])
-
-  function scrollTo(id) {
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
-    setMenuOpen(false)
-  }
-
-  // Doosre page par jane ke liye (mobile menu bhi band ho jata hai)
-  function goTo(path) {
-    navigate(path)
-    setMenuOpen(false)
-  }
 
   function slide(ref, dir) {
     if (ref.current) ref.current.scrollBy({ left: dir * 320, behavior: 'smooth' })
@@ -140,85 +117,10 @@ function Home() {
     img: products.find((p) => p.category === c && p.imageUrl)?.imageUrl || '',
   }))
 
-  const navLinkClass =
-    'text-sm font-semibold text-slate-700 hover:text-blue-700 transition-colors cursor-pointer'
-
   const hideScroll = '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
   return (
     <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
-
-      {/* ================= Navbar (floating white) ================= */}
-      <header className='anim-fade-down sticky top-3 z-50 mx-3 sm:mx-6'>
-        <nav className='mx-auto max-w-7xl rounded-2xl bg-white px-5 py-3 shadow-lg shadow-slate-900/10'>
-          <div className='flex items-center justify-between'>
-
-            <button onClick={() => scrollTo('home')} className='flex cursor-pointer items-center gap-3'>
-              <span className='flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white'>
-                <Store size={20} />
-              </span>
-              <span className='text-lg font-bold text-blue-950'>
-                Local<span className='text-blue-600'>Mart</span>
-              </span>
-            </button>
-
-            <div className='hidden items-center gap-8 md:flex'>
-              <button onClick={() => scrollTo('home')} className={navLinkClass}>Home</button>
-              <button onClick={() => navigate('/shop')} className={navLinkClass}>Products</button>
-              <button onClick={() => navigate('/sellers')} className={navLinkClass}>Sellers</button>
-              <button onClick={() => navigate('/how-it-works')} className={navLinkClass}>How it works</button>
-            </div>
-
-            <div className='hidden items-center gap-3 md:flex'>
-              <button
-                onClick={() => navigate('/login')}
-                className='flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-blue-950 hover:bg-slate-100'
-              >
-                <LogIn size={16} />
-                Login
-              </button>
-              <button
-                onClick={() => navigate('/seller-register')}
-                className='flex cursor-pointer items-center gap-2 rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800'
-              >
-                <ArrowLeftRight size={16} />
-                Switch to Seller
-              </button>
-            </div>
-
-            <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className='cursor-pointer text-blue-950 md:hidden'
-              aria-label='Menu'
-            >
-              {menuOpen ? <X size={26} /> : <Menu size={26} />}
-            </button>
-          </div>
-
-          {menuOpen && (
-            <div className='anim-fade-in mt-4 flex flex-col gap-4 border-t border-slate-100 pt-4 md:hidden'>
-              <button onClick={() => scrollTo('home')} className={navLinkClass + ' text-left'}>Home</button>
-              <button onClick={() => goTo('/shop')} className={navLinkClass + ' text-left'}>Products</button>
-              <button onClick={() => goTo('/sellers')} className={navLinkClass + ' text-left'}>Sellers</button>
-              <button onClick={() => goTo('/how-it-works')} className={navLinkClass + ' text-left'}>How it works</button>
-              <div className='flex gap-3 pt-1'>
-                <button
-                  onClick={() => navigate('/login')}
-                  className='flex-1 cursor-pointer rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-blue-950'
-                >
-                  Login
-                </button>
-                <button
-                  onClick={() => navigate('/seller-register')}
-                  className='flex-1 cursor-pointer rounded-xl bg-blue-900 py-2.5 text-sm font-semibold text-white'
-                >
-                  Switch to Seller
-                </button>
-              </div>
-            </div>
-          )}
-        </nav>
-      </header>
 
       {/* ================= Hero ================= */}
       <section
@@ -360,7 +262,7 @@ function Home() {
               <Reveal key={p._id} delay={Math.min(i, 5) * 80} className='shrink-0 snap-start'>
                 <div className='group relative h-[26rem] w-72 overflow-hidden rounded-3xl bg-blue-950 shadow-lg transition-transform duration-300 hover:-translate-y-2'>
                   {p.imageUrl ? (
-                    <img src={p.imageUrl} alt={p.title} className='absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105' />
+                    <ProductImage src={p.imageUrl} alt={p.title} className='h-full w-full' />
                   ) : (
                     <div className='absolute inset-0 flex items-center justify-center text-sm text-blue-300'>No image</div>
                   )}

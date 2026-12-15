@@ -1,25 +1,21 @@
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
-    Store, Menu, X, ArrowLeftRight, MapPin, Search, Users,
+    X, MapPin, Search, Users,
     Phone, MessageCircle, Package, ChevronLeft, ChevronRight, SearchX
 } from 'lucide-react'
 import Footer from '../component/Footer'
+import { getPublicSellers } from '../utils/publicData'
 
 const PER_PAGE = 9
 
 function PublicSellers() {
 
-    const navigate = useNavigate()
-    const base = import.meta.env.VITE_beckend_base_URL
     const [params] = useSearchParams()
 
     const [sellers, setSellers] = useState([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(false)
-    const [menuOpen, setMenuOpen] = useState(false)
-
     const [search, setSearch] = useState(params.get('search') || '')
     const [city, setCity] = useState(params.get('city') || '')
     const [sort, setSort] = useState('products')
@@ -30,8 +26,7 @@ function PublicSellers() {
             try {
                 setLoading(true)
                 setError(false)
-                const res = await axios.get(base + '/sellers/public')
-                setSellers(Array.isArray(res.data?.data) ? res.data.data : [])
+                setSellers(await getPublicSellers())
             } catch (err) {
                 console.error('Failed to load sellers', err)
                 setError(true)
@@ -99,58 +94,11 @@ function PublicSellers() {
         window.scrollTo({ top: 0, behavior: 'smooth' })
     }
 
-    const navLinkClass =
-        'text-sm font-semibold text-slate-700 transition-colors hover:text-blue-700 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded'
     const selectClass =
         'cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20'
 
     return (
         <div className='min-h-screen w-full bg-slate-50 text-slate-900'>
-
-            {/* ================= Navbar ================= */}
-            <header className='sticky top-3 z-50 mx-3 sm:mx-6'>
-                <nav className='mx-auto max-w-7xl rounded-2xl bg-white/95 px-5 py-3 shadow-lg shadow-slate-900/10 backdrop-blur'>
-                    <div className='flex items-center justify-between'>
-                        <button onClick={() => navigate('/Home')} className='flex cursor-pointer items-center gap-3'>
-                            <span className='flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white'>
-                                <Store size={20} />
-                            </span>
-                            <span className='text-lg font-bold text-blue-950'>
-                                Local<span className='text-blue-600'>Mart</span>
-                            </span>
-                        </button>
-
-                        <div className='hidden items-center gap-8 md:flex'>
-                            <button onClick={() => navigate('/Home')} className={navLinkClass}>Home</button>
-                            <button onClick={() => navigate('/shop')} className={navLinkClass}>Products</button>
-                            <button onClick={() => navigate('/sellers')} className={navLinkClass + ' !text-blue-700'}>Sellers</button>
-                        </div>
-
-                        <button
-                            onClick={() => navigate('/seller-register')}
-                            className='hidden cursor-pointer items-center gap-2 rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 md:flex'
-                        >
-                            <ArrowLeftRight size={16} />
-                            Switch to Seller
-                        </button>
-
-                        <button onClick={() => setMenuOpen(!menuOpen)} className='cursor-pointer text-blue-950 md:hidden' aria-label='Menu'>
-                            {menuOpen ? <X size={26} /> : <Menu size={26} />}
-                        </button>
-                    </div>
-
-                    {menuOpen && (
-                        <div className='mt-4 flex flex-col gap-4 border-t border-slate-100 pt-4 md:hidden'>
-                            <button onClick={() => navigate('/Home')} className={navLinkClass + ' text-left'}>Home</button>
-                            <button onClick={() => navigate('/shop')} className={navLinkClass + ' text-left'}>Products</button>
-                            <button onClick={() => navigate('/sellers')} className={navLinkClass + ' text-left !text-blue-700'}>Sellers</button>
-                            <button onClick={() => navigate('/seller-register')} className='rounded-xl bg-blue-900 py-2.5 text-sm font-semibold text-white'>
-                                Switch to Seller
-                            </button>
-                        </div>
-                    )}
-                </nav>
-            </header>
 
             {/* ================= Hero + search ================= */}
             <section className='mx-auto mt-6 max-w-7xl px-4 sm:px-6 md:px-10'>

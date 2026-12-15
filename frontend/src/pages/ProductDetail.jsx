@@ -1,37 +1,35 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-    Store, Menu, X, ArrowLeft, ArrowLeftRight, MapPin, Share2, Phone, MessageCircle,
+    X, ArrowLeft, MapPin, Share2, Phone, MessageCircle,
     Calendar, ChevronDown, ChevronUp, Package, Banknote, ShieldCheck, Maximize2,
     Minus, Plus, ImageOff,
 } from 'lucide-react'
 import BuyerRegisterModal from '../component/BuyerRegisterModal'
 import Footer from '../component/Footer'
+import ProductImage from '../component/ProductImage'
 import SEO from '../component/SEO.jsx'
+import { getPublicProducts } from '../utils/publicData'
 
 function ProductDetail() {
 
     const { id } = useParams()
     const navigate = useNavigate()
-    const base = import.meta.env.VITE_beckend_base_URL
-
     const [products, setProducts] = useState([])
     const [loading, setLoading] = useState(true)
-    const [menuOpen, setMenuOpen] = useState(false)
     const [tab, setTab] = useState('overview')
     const [readMore, setReadMore] = useState(false)
     const [fullscreen, setFullscreen] = useState(false)
     const [copied, setCopied] = useState(false)
-    const [quantity, setQuantity] = useState(1)
+    const [quantityState, setQuantityState] = useState({ id, quantity: 1 })
+    const quantity = quantityState.id === id ? quantityState.quantity : 1
     const [showRegister, setShowRegister] = useState(false)
 
     useEffect(() => {
         async function getData() {
             try {
                 setLoading(true)
-                const res = await axios.get(base + '/product/public')
-                setProducts(Array.isArray(res.data?.products) ? res.data.products : [])
+                setProducts(await getPublicProducts())
             } catch (error) {
                 console.error('Failed to load product', error)
             } finally {
@@ -39,9 +37,12 @@ function ProductDetail() {
             }
         }
         getData()
-        setQuantity(1)
         window.scrollTo(0, 0)
     }, [id])
+
+    function setQuantity(value) {
+        setQuantityState({ id, quantity: value })
+    }
 
     // Escape dabane se fullscreen band
     useEffect(() => {
@@ -107,9 +108,6 @@ function ProductDetail() {
         return 'https://wa.me/' + intl
     }
 
-    const navLinkClass =
-        'cursor-pointer rounded-lg text-sm font-semibold text-slate-700 transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600'
-
     const seller = product?.seller
     const sellerPhone = seller?.phoneNo || seller?.phone
     const listedOn = product?.createdAt
@@ -161,53 +159,6 @@ function ProductDetail() {
                 } : undefined}
             />
 
-            {/* ================= Navbar ================= */}
-            <header className='sticky top-3 z-50 mx-3 sm:mx-6'>
-                <nav className='mx-auto max-w-7xl rounded-2xl bg-white/90 px-5 py-3 shadow-lg shadow-slate-900/10 backdrop-blur'>
-                    <div className='flex items-center justify-between'>
-                        <button
-                            onClick={() => navigate('/Home')}
-                            className='flex cursor-pointer items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600'
-                        >
-                            <span className='flex h-10 w-10 items-center justify-center rounded-full bg-blue-950 text-white'>
-                                <Store size={20} />
-                            </span>
-                            <span className='text-lg font-bold text-blue-950'>
-                                Local<span className='text-blue-600'>Mart</span>
-                            </span>
-                        </button>
-
-                        <div className='hidden items-center gap-8 md:flex'>
-                            <button onClick={() => navigate('/Home')} className={navLinkClass}>Home</button>
-                            <button onClick={() => navigate('/shop')} className={navLinkClass}>Products</button>
-                            <button onClick={() => navigate('/Home')} className={navLinkClass}>Sellers</button>
-                        </div>
-
-                        <button
-                            onClick={() => navigate('/seller-register')}
-                            className='hidden cursor-pointer items-center gap-2 rounded-xl bg-blue-950 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 md:flex'
-                        >
-                            <ArrowLeftRight size={16} />
-                            Switch to Seller
-                        </button>
-
-                        <button onClick={() => setMenuOpen(!menuOpen)} className='cursor-pointer text-blue-950 md:hidden' aria-label='Menu'>
-                            {menuOpen ? <X size={26} /> : <Menu size={26} />}
-                        </button>
-                    </div>
-
-                    {menuOpen && (
-                        <div className='mt-4 flex flex-col gap-4 border-t border-slate-100 pt-4 md:hidden'>
-                            <button onClick={() => navigate('/Home')} className={navLinkClass + ' text-left'}>Home</button>
-                            <button onClick={() => navigate('/shop')} className={navLinkClass + ' text-left'}>Products</button>
-                            <button onClick={() => navigate('/seller-register')} className='rounded-xl bg-blue-950 py-2.5 text-sm font-semibold text-white'>
-                                Switch to Seller
-                            </button>
-                        </div>
-                    )}
-                </nav>
-            </header>
-
             <main className='mx-auto max-w-7xl px-6 pb-20 pt-8 md:px-10'>
 
                 <button
@@ -251,13 +202,14 @@ function ProductDetail() {
                         <div key={product._id} className='mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12'>
 
                             {/* ============ Left: image ============ */}
-                            <div className='anim-fade-up relative overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200'>
+                            <div className='anim-fade-up group relative overflow-hidden rounded-3xl bg-white ring-1 ring-slate-200'>
                                 {product.imageUrl ? (
                                     <>
-                                        <img
+                                        <ProductImage
                                             src={product.imageUrl}
                                             alt={product.title}
-                                            className='h-80 w-full object-contain p-4 sm:h-[30rem]'
+                                            fit='contain'
+                                            className='h-80 sm:h-[30rem]'
                                         />
                                         <button
                                             onClick={() => setFullscreen(true)}

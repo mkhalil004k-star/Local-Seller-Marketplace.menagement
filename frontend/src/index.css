@@ -35,6 +35,36 @@
 .anim-fade-down { animation: fade-down 0.6s ease-out both; }
 .blob-float     { animation: float 8s ease-in-out infinite; }
 
+.product-image-base {
+  position: absolute;
+  inset: 0;
+}
+
+.product-image-wipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+  transition: clip-path 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-image-wipe img {
+  display: block;
+  transform: scale(1.1);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-image-reveal:hover .product-image-wipe,
+.group:hover .product-image-reveal .product-image-wipe {
+  clip-path: inset(0);
+}
+
+.product-image-reveal:hover .product-image-wipe img,
+.group:hover .product-image-reveal .product-image-wipe img {
+  transform: scale(1);
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(32px);
@@ -50,6 +80,10 @@
   .anim-fade-down,
   .blob-float {
     animation: none;
+  }
+
+  .product-image-wipe {
+    display: none;
   }
 
   .reveal {

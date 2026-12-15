@@ -6,6 +6,7 @@ import {
   AlertCircle, SearchX, X,
 } from "lucide-react";
 import Modal from "../component/Modal";
+import ProductImage from "../component/ProductImage";
 
 // Label + input for the Add Product popup (outside Products so inputs keep focus)
 function Field({ label, className = "", ...inputProps }) {
@@ -440,14 +441,13 @@ function Products() {
 
                     {p.imageUrl ? (
 
-                      <img
-                        src={p.imageUrl}
-                        alt={p.title}
-                        className={
-                          "h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 " +
-                          (outOfStock ? "opacity-50 grayscale" : "")
-                        }
-                      />
+                      <div className={outOfStock ? "h-full w-full opacity-50 grayscale" : "h-full w-full"}>
+                        <ProductImage
+                          src={p.imageUrl}
+                          alt={p.title}
+                          className="h-full w-full"
+                        />
+                      </div>
 
                     ) : (
 

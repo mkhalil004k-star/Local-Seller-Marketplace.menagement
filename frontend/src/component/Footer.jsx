@@ -1,6 +1,5 @@
-import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Store, Mail, Phone, MapPin, MessageCircle } from 'lucide-react'
+import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react'
 
 // Newer versions of lucide-react have no brand icons, so these SVGs are drawn by hand
 function FacebookIcon({ size = 16 }) {
@@ -44,13 +43,12 @@ function Footer() {
 
                 {/* Brand */}
                 <div>
-                    <button onClick={() => go('/Home')} className='flex cursor-pointer items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-full bg-blue-900 text-white'>
-                            <Store size={20} />
-                        </span>
-                        <span className='text-lg font-bold text-white'>
-                            Local<span className='text-blue-500'>Mart</span>
-                        </span>
+                    <button onClick={() => go('/Home')} className='flex cursor-pointer items-center rounded-lg'>
+                        <img
+                            src='/shoplocal-logo.png'
+                            alt='ShopLocal — Shop Smart, Live Better'
+                            className='h-[88px] w-[196px] rounded-lg object-cover object-center'
+                        />
                     </button>
 
                     <p className='mt-4 max-w-xs leading-relaxed text-slate-400'>
