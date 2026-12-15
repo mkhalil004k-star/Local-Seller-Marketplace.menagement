@@ -100,7 +100,9 @@ const TrashIcon = () => (
 const ChatIcon = () => (
   <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" />
-    <path d="M9 11h.01M12 11h.01M15 11h.01" strokeWidth="2.4" />
+    <circle className="chatbot-dot chatbot-dot-1" cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle className="chatbot-dot chatbot-dot-2" cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle className="chatbot-dot chatbot-dot-3" cx="15" cy="12" r="1" fill="currentColor" stroke="none" />
   </svg>
 );
 
@@ -297,7 +299,7 @@ export default function Chatbot() {
       <button
         onClick={() => setOpen(!open)}
         aria-label="Chatbot kholein"
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/40 transition hover:scale-105"
+        className={`chatbot-button isolate fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/40 transition hover:scale-105 ${open ? "" : "chatbot-blink"}`}
       >
         {open ? <CloseIcon className="h-6 w-6" /> : <ChatIcon />}
       </button>
